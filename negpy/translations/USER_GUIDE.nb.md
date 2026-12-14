@@ -18,22 +18,22 @@ En mapperull inneholder bare filene i sin egen mappe. En fil du legger til fra e
 
 Bruk filmstripen for å lagre bildene i filmstripen som en rull. **Lagre i mapperull** gjør bilder som alle kommer fra én mappe, til rullen for den mappen. De andre filene i mappen vises som fjernet. **Lagre som virtuell rull…** beholder nøyaktig disse bildene, fra hvilke som helst mapper. Lagre i mapperull gjør også en virtuell rull fra én mappe til rullen for den mappen. Den nye rullen starter med den åpne rullens innstillinger, kortlåser og redigeringene som bare ble gjort i den rullen. Et bilde har én redigering i hver rull som inneholder det. Høyreklikk → **Rediger uavhengig i denne rullen** gir det en egen redigering i én rull.
 
-<!-- panel:frames src:c1f54a29 -->
+<!-- panel:frames src:ed8dc5b9 -->
 ### Filmstripe
 
-**Filmstripen** under lerretet viser de åpne bildene på én rad. Dra den øvre kanten for å gjøre bildene større.
+**Filmstripen** under lerretet viser de åpne bildene på én rad.
 
 Raden **Rull** på verktøylinjen inneholder:
 
 *   Navnet på rullen og antallet bilder, beholdte og forkastede.
 *   **Filterfeltet**: skriv en del av et filnavn, eller uttrykk som `film:portra iso:>=400` (se nedenfor). Søkeknappen, eller **Enter**, søker i hele biblioteket.
 *   **Sorter**: etter navn, dato, scene, eller etter rull og bildenummer.
-*   **Arkfilter**: alle bilder, bare beholdte, skjul forkastede, eller bare umerkede. Knappen er uthevet mens et filter skjuler bilder.
+*   **Arkfilter**: alle bilder, bare beholdte, skjul forkastede, eller bare umerkede.
 *   **Rullinnstillinger** (merkelappen): detaljer om utstyr og film for dette bildet, utvalget eller rullen.
 *   **Bruk**: kopierer valgte innstillinger fra dette bildet til utvalget eller rullen.
-*   **⋮**: **Legg til filer…**, **Legg til mappe…**, **Lagre i mapperull**, **Lagre som virtuell rull…**, **Oppdater miniatyrbilder**, **Aktiv mappe** (laster inn nye filer som en skanner lagrer i mappen til det nyeste bildet), **Last ut…**, **Last ut alle…** (tømmer filmstripen; rullen blir værende i biblioteket), **Tilbakestill bilder til standard…**, **Gjenopprett fjernede bilder…** og **Veiledning for filmstripen…**.
+*   **⋮**: **Legg til filer…**, **Legg til mappe…**, **Importer Negativicer-notater…** (§10.9), **Lagre i mapperull**, **Lagre som virtuell rull…**, **Oppdater miniatyrbilder**, **Aktiv mappe** (laster inn nye filer som en skanner lagrer i mappen til det nyeste bildet), **Last ut…**, **Last ut alle…** (tømmer filmstripen; rullen blir værende i biblioteket), **Tilbakestill bilder til standard…**, **Gjenopprett fjernede bilder…** og **Veiledning for filmstripen…**.
 
-Rutenettknappen åpner **lysbordet** (`Shift+G`): hele rullen i rader, for sortering. Et klikk velger et bilde, og et dobbeltklikk eller `Enter` åpner det. Verktøylinjen virker på de valgte bildene: **Behold**, **Forkast**, roter og speilvend, **Autobeskjær** og **Eksporter**, og ⋯ inneholder resten av høyreklikkmenyen. Glidebryteren **Bilder per rad**, `+` og `-`, eller `Ctrl` med rullehjulet endrer bildestørrelsen. `Esc` går tilbake, og det gjør også et lerretsverktøy eller en titt.
+Rutenettknappen åpner **lysbordet** (`Shift+G`): hele rullen i rader, for sortering. Et klikk velger et bilde, og et dobbeltklikk eller `Enter` åpner det. Verktøylinjen virker på de valgte bildene: **Behold**, **Forkast**, roter og speilvend, **Autobeskjær** og **Eksporter**, og ⋯ inneholder resten av høyreklikkmenyen. Glidebryteren **Bilder per rad**, `+` og `-`, eller `Ctrl` med rullehjulet endrer bildestørrelsen. `Esc` går tilbake.
 
 #### Filtrering
 
@@ -274,6 +274,16 @@ Hvordan kopien presenteres. De andre glidebryterne for hver effekt vises når de
 *   **Filet negativholder**: **Bredde** tegner en grov svart ramme rundt bildet, slik en negativholder i mørkerommet som er filt bredere, gjør. **Ruhet**, **Lysspredning** (en grå glød utenfor rammen) og **Hjørner** former den.
 *   **Kant**: **Bredde** legger et passepartout rundt kopien. **Vekt nederst** gjør den nedre kanten bredere, som på et passepartout til innramming. **Farge**: **Papirhvitt** tilpasser seg papiret, **Egendefinert** bruker en farge du velger.
 
+<!-- panel:phone_preview src:0a932084 -->
+### 7.3 Negativicer
+
+Viser hva Negativicer noterte om opptaket. Det vises under fanene i Bilde-fanen når rullen har Negativicer-notater (§10.9).
+
+*   **Bilde**: Negativicer-bildet til denne skanningen. Velg et annet bilde hvis skanningen passet feil, eller **Ingen**.
+*   Under står lukkertid, blender, ISO og eksponeringskompensasjon.
+*   **Last inn målepunkter**: fester punktene du målte på de planlagte sonene (§3). Dra en nål som bommer på motivet.
+*   Med telefonbildet sammenligner du kopien med motivet. De nummererte merkene er punktene du målte. Dra linjen over panelet for å gjøre bildet større.
+
 <!-- panel:presets src:32c2813a -->
 ### Forhåndsinnstillinger
 
@@ -433,6 +443,18 @@ For et kamera med smalbåndslys som tar tre bilder av hvert bilde: rødt, grønt
 *   **Del opp** (på et delt bilde): gjør det til ett bilde igjen og sletter redigeringene av begge halvdelene.
 
 Høyreklikk en halvdel for **Juster delingen for dette bildet…** og **Tilbakestill delingen til rullens standard**. Når du slår av halvformat, blir redigerte halvdeler stående side om side som et **diptyk**; slå det på igjen for å redigere dem.
+
+<!-- panel:negativicer_roll src:2a2b5448 -->
+### 10.9 Negativicer
+
+Knytter rullen til en rull fra appen Negativicer. Kamera, objektiv, film, fremkalling, eksponering, dato og sted fyller da de tomme metadatafeltene for hvert bilde.
+
+*   **Importer…**: velger `.negativicer`-filen. Last inn skanningene av rullen først.
+*   Linjen øverst nevner filen og teller skanningene som fant et bilde.
+*   **Pass etter**: hvordan en skanning finner bildet sitt. **Filnummer** bruker tallet på slutten av filnavnet. **Rekkefølge** bruker rekkefølgen på filnavnene. **Automatisk** prøver tallet først, så rekkefølgen. Bruk **Rekkefølge** når navnene slutter med en teller fra kameraet.
+*   **Første bilde**: bildet til den første skanningen, for **Rekkefølge**. Still det når rullen starter med bilder du ikke skannet.
+*   **Målte lukkertider**: legger lukkertiden du målte for kameraet i Negativicer til hver eksponering.
+*   **Fjern notater…**: løser rullen og tømmer verdiene notatene fylte inn. Verdier du skrev inn, blir stående.
 
 <!-- panel:metadata_gear src:208e1498 -->
 ### Analogt utstyr

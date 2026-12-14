@@ -162,19 +162,19 @@ To save the frames in the Film Strip as a roll, use the Film Strip. **Save to Fo
 <!-- panel:frames -->
 ### Film Strip
 
-The **Film Strip** under the canvas shows the open frames in one row. Drag its top edge to make the frames larger.
+The **Film Strip** under the canvas shows the open frames in one row.
 
 The toolbar's **Roll** row holds:
 
 *   The roll's name and count of frames, keepers and rejects.
 *   The **filter box**: type part of a file name, or terms such as `film:portra iso:>=400` (below). The search button, or **Enter**, searches the whole library.
 *   **Sort**: name, date, scene or frame number.
-*   **Sheet filter**: all frames, keepers only, hide rejected, or unmarked only. The button is highlighted while a filter hides frames.
+*   **Sheet filter**: all frames, keepers only, hide rejected, or unmarked only.
 *   **Roll Settings** (the tag): gear and film details for this frame, the selection or the roll.
 *   **Apply**: copies chosen settings of this frame to the selection or the roll.
-*   **⋮**: **Add Files…**, **Add Folder…**, **Save to Folder Roll**, **Save as Virtual Roll…**, **Update Thumbnails**, **Hot Folder** (loads new files that a scanner saves in the newest frame's folder), **Unload…**, **Unload All…** (empties the Film Strip; the roll stays in the Library), **Reset Frames to Defaults…**, **Restore Removed Frames…** and **Film Strip Guide…**.
+*   **⋮**: **Add Files…**, **Add Folder…**, **Import Negativicer Notes…** (§10.9), **Save to Folder Roll**, **Save as Virtual Roll…**, **Update Thumbnails**, **Hot Folder** (loads new files that a scanner saves in the newest frame's folder), **Unload…**, **Unload All…** (empties the Film Strip; the roll stays in the Library), **Reset Frames to Defaults…**, **Restore Removed Frames…** and **Film Strip Guide…**.
 
-The grid button opens the **Light Table** (`Shift+G`): the whole roll in rows, for sorting. A click selects a frame, and a double-click or `Enter` opens it. The toolbar acts on the selected frames: **Keep**, **Reject**, rotate and flip, **Auto Crop** and **Export**, and ⋯ holds the rest of the right-click menu. Its **Frames per Row** slider, `+` and `-`, or `Ctrl` with the wheel change the frame size. `Esc` goes back, and so does a canvas tool or peek.
+The grid button opens the **Light Table** (`Shift+G`): the whole roll in rows, for sorting. A click selects a frame, and a double-click or `Enter` opens it. The toolbar acts on the selected frames: **Keep**, **Reject**, rotate and flip, **Auto Crop** and **Export**, and ⋯ holds the rest of the right-click menu. Its **Frames per Row** slider, `+` and `-`, or `Ctrl` with the wheel change the frame size. `Esc` goes back.
 
 #### Filtering
 
@@ -457,6 +457,16 @@ How the print is presented. The other sliders of each effect show once its first
 *   **Filed Carrier**: **Width** draws a rough black frame around the picture, as a darkroom negative carrier that was filed wider does. **Roughness**, **Flare** (a gray glow outside the frame) and **Corners** shape it.
 *   **Border**: **Width** puts a mat around the print. **Bottom Weight** makes the bottom wider, as on a framing mat. **Color**: **Paper White** matches the paper, **Custom** uses a color you pick.
 
+<!-- panel:phone_preview -->
+### 7.3 Negativicer
+
+Shows what Negativicer noted about the shot. It shows below the tabs of the Frame tab when the roll has Negativicer notes (§10.9).
+
+*   **Frame**: the Negativicer frame of this scan. Pick another frame when the scan matched the wrong one, or **None**.
+*   Under it are the shutter speed, aperture, ISO and exposure compensation.
+*   **Load Metering Points**: pins the spots you metered on their planned zones (§3). Drag a pin that misses its subject.
+*   The phone picture lets you compare the print with the scene. The numbered marks are the metered spots. Drag the bar above the panel to make the picture larger.
+
 ---
 
 ## 8. Favorites tab
@@ -632,6 +642,18 @@ For a camera with narrowband light that takes three shots of each frame: red, gr
 *   **Unsplit** (on a split frame): makes it one frame again and deletes both halves' edits.
 
 Right-click a half for **Adjust Split for This Frame…** and **Reset Split to Roll Default**. Turning Half Frame off keeps edited halves side by side as a **diptych**; turn it on again to edit them.
+
+<!-- panel:negativicer_roll -->
+### 10.9 Negativicer
+
+Links the roll to a roll from the Negativicer app. Camera, lens, film, development, exposure, date and place then fill the empty Metadata fields of each frame.
+
+*   **Import…**: picks the `.negativicer` file. Load the scans of the roll first.
+*   The line at the top names the file and counts the scans that found a frame.
+*   **Match by**: how a scan finds its frame. **File Number** takes the number at the end of the file name. **Order** takes the order of the file names. **Automatic** tries the number first, then the order. Use **Order** when the names end in a camera counter.
+*   **First frame**: the frame of the first scan, for **Order**. Set it when the roll starts with frames you did not scan.
+*   **Measured Shutter Speeds**: adds the shutter speed you measured for the camera in Negativicer to each exposure.
+*   **Remove Notes…**: unlinks the roll and clears the values that the notes filled. Values that you typed stay.
 
 ---
 

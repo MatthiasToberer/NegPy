@@ -158,22 +158,22 @@ Un rullino-cartella contiene solo i file della propria cartella. Un file che agg
 
 Per salvare come rullino i fotogrammi della Striscia pellicola, usa la Striscia pellicola. **Salva nel rullino-cartella** rende i fotogrammi che provengono tutti da una cartella il rullino di quella cartella; gli altri suoi file risultano rimossi. **Salva come rullino virtuale…** conserva esattamente questi fotogrammi, da qualsiasi cartella. Salva nel rullino-cartella trasforma anche un rullino virtuale di una sola cartella nel rullino di quella cartella. Il nuovo rullino parte con le impostazioni, i blocchi dei riquadri e le modifiche fatte solo nel rullino aperto. Un fotogramma ha un'unica modifica in ogni rullino che lo contiene; clic destro → **Modifica in modo indipendente in questo rullino** gli dà una modifica propria in un rullino.
 
-<!-- panel:frames src:c1f54a29 -->
+<!-- panel:frames src:ed8dc5b9 -->
 ### Striscia pellicola
 
-La **Striscia pellicola** sotto l'area di lavoro mostra i fotogrammi aperti in una riga. Trascinane il bordo superiore per ingrandire i fotogrammi.
+La **Striscia pellicola** sotto l'area di lavoro mostra i fotogrammi aperti in una riga.
 
 La riga **Rullino** della barra degli strumenti contiene:
 
 *   Il nome del rullino e il numero di fotogrammi, di quelli da tenere e di quelli scartati.
 *   La **casella del filtro**: digita parte di un nome file, oppure termini come `film:portra iso:>=400` (vedi sotto). Il pulsante di ricerca, o **Invio**, cerca nell'intera libreria.
 *   **Ordina**: nome, data, scena o numero di fotogramma.
-*   **Filtro foglio**: tutti i fotogrammi, solo da tenere, nascondi scartati, oppure solo non contrassegnati. Il pulsante è evidenziato mentre un filtro nasconde dei fotogrammi.
+*   **Filtro foglio**: tutti i fotogrammi, solo da tenere, nascondi scartati, oppure solo non contrassegnati.
 *   **Impostazioni del rullino** (l'etichetta): attrezzatura e dettagli della pellicola per questo fotogramma, per la selezione o per il rullino.
 *   **Applica**: copia le impostazioni scelte di questo fotogramma sulla selezione o sul rullino.
-*   **⋮**: **Aggiungi file…**, **Aggiungi cartella…**, **Salva nel rullino-cartella**, **Salva come rullino virtuale…**, **Aggiorna miniature**, **Cartella monitorata** (carica i nuovi file che uno scanner salva nella cartella del fotogramma più recente), **Chiudi…**, **Chiudi tutti…** (svuota la Striscia pellicola; il rullino resta nella Libreria), **Reimposta i fotogrammi ai valori predefiniti…**, **Ripristina fotogrammi rimossi…** e **Guida alla Striscia pellicola…**.
+*   **⋮**: **Aggiungi file…**, **Aggiungi cartella…**, **Importa note Negativicer…** (§10.9), **Salva nel rullino-cartella**, **Salva come rullino virtuale…**, **Aggiorna miniature**, **Cartella monitorata** (carica i nuovi file che uno scanner salva nella cartella del fotogramma più recente), **Chiudi…**, **Chiudi tutti…** (svuota la Striscia pellicola; il rullino resta nella Libreria), **Reimposta i fotogrammi ai valori predefiniti…**, **Ripristina fotogrammi rimossi…** e **Guida alla Striscia pellicola…**.
 
-Il pulsante a griglia apre il **Tavolo luminoso** (`Maiusc+G`): l'intero rullino in righe, per lo smistamento. Un clic seleziona un fotogramma, un doppio clic o `Invio` lo apre. La barra degli strumenti agisce sui fotogrammi selezionati: **Tieni**, **Scarta**, ruota e rifletti, **Ritaglio automatico** ed **Esporta**, mentre ⋯ contiene il resto del menu del clic destro. Il cursore **Fotogrammi per riga**, `+` e `-`, oppure `Ctrl` con la rotellina cambiano la dimensione dei fotogrammi. `Esc` torna indietro, e così uno strumento dell'area di lavoro o una sbirciata.
+Il pulsante a griglia apre il **Tavolo luminoso** (`Maiusc+G`): l'intero rullino in righe, per lo smistamento. Un clic seleziona un fotogramma, un doppio clic o `Invio` lo apre. La barra degli strumenti agisce sui fotogrammi selezionati: **Tieni**, **Scarta**, ruota e rifletti, **Ritaglio automatico** ed **Esporta**, mentre ⋯ contiene il resto del menu del clic destro. Il cursore **Fotogrammi per riga**, `+` e `-`, oppure `Ctrl` con la rotellina cambiano la dimensione dei fotogrammi. `Esc` torna indietro.
 
 #### Filtrare
 
@@ -456,11 +456,15 @@ Come viene presentata la stampa. Gli altri cursori di ogni effetto compaiono qua
 *   **Portanegativi limato**: **Larghezza** disegna una cornice nera irregolare attorno all'immagine, come fa un portanegativi da camera oscura limato per allargarlo. **Ruvidità**, **Riflesso** (un alone grigio fuori dalla cornice) e **Angoli** la modellano.
 *   **Bordo**: **Larghezza** mette un passe-partout attorno alla stampa. **Peso inferiore** rende più largo il lato inferiore, come in un passe-partout da cornice. **Colore**: **Bianco carta** si adegua alla carta, **Personalizzato** usa un colore che scegli.
 
----
+<!-- panel:phone_preview src:0a932084 -->
+### 7.3 Negativicer
 
-## 8. Scheda Preferiti
+Mostra ciò che Negativicer ha annotato sullo scatto. Compare sotto le schede della scheda Fotogramma quando il rullino ha note Negativicer (§10.9).
 
-I cursori che usi di più, in un unico posto. È vuota finché non la riempi: fai clic su **Modifica preferiti**, attiva i cursori a sinistra e trascinali nell'ordine voluto a destra, poi fai clic su **Applica**. Sono gli stessi controlli presenti nei loro riquadri.
+*   **Fotogramma**: il fotogramma Negativicer di questa scansione. Scegline un altro se l’abbinamento è sbagliato, oppure **Nessuno**.
+*   Sotto ci sono tempo di posa, diaframma, ISO e compensazione dell’esposizione.
+*   **Carica punti di misurazione**: fissa i punti misurati sulle zone previste (§3). Trascina un segnaposto che non cade sul suo soggetto.
+*   La foto del telefono serve a confrontare la stampa con la scena. I segni numerati sono i punti misurati. Trascina la barra sopra il pannello per ingrandire la foto.
 
 <!-- panel:presets src:32c2813a -->
 ### Preimpostazioni
@@ -639,6 +643,18 @@ Fai clic destro su una metà per **Regola la divisione per questo fotogramma…*
 I dettagli su come hai scattato e sviluppato l'immagine: fotocamera, obiettivo, pellicola e processo. NegPy li scrive in ogni esportazione, così le app di fotografia come Lightroom mostrano la tua attrezzatura analogica, non il tuo scanner.
 
 **Anteprima dei metadati** è in alto. Sotto, **Scatto** contiene Attrezzatura analogica, Ripresa ed Esposizione, e **Processo** contiene Processo e Scansione. Le due schede a icona sono **Preimpostazioni** e **La mia attrezzatura**. Questi riquadri si applicano inizialmente all'intero rullino ([§1](#fotogramma-o-rullino)); il numero di fotogramma è sempre per fotogramma.
+
+<!-- panel:negativicer_roll src:2a2b5448 -->
+### 10.9 Negativicer
+
+Collega il rullino a un rullino dell’app Negativicer. Fotocamera, obiettivo, pellicola, sviluppo, esposizione, data e luogo riempiono i campi Metadati vuoti di ogni fotogramma.
+
+*   **Importa…**: sceglie il file `.negativicer`. Carica prima le scansioni del rullino.
+*   La riga in alto nomina il file e conta le scansioni che hanno trovato un fotogramma.
+*   **Abbina per**: come una scansione trova il suo fotogramma. **Numero file** usa il numero finale del nome del file. **Ordine** usa l’ordine dei nomi. **Automatico** prova prima il numero, poi l’ordine. Usa **Ordine** quando i nomi finiscono con un contatore della fotocamera.
+*   **Primo fotogramma**: il fotogramma della prima scansione, per **Ordine**. Impostalo quando il rullino inizia con fotogrammi che non hai scansionato.
+*   **Tempi di posa misurati**: aggiunge a ogni esposizione il tempo di posa misurato per la fotocamera in Negativicer.
+*   **Rimuovi note…**: scollega il rullino e svuota i valori compilati dalle note. I valori che hai digitato restano.
 
 <!-- panel:metadata_gear src:208e1498 -->
 ### Attrezzatura analogica

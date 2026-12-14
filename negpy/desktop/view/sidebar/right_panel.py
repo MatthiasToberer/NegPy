@@ -21,6 +21,7 @@ from negpy.desktop.view.sidebar.favourites import FavouritesSidebar
 from negpy.desktop.view.sidebar.history import HistoryPanel
 from negpy.desktop.view.sidebar.library_tree import LibraryTree
 from negpy.desktop.view.sidebar.metadata import MetadataSidebar
+from negpy.desktop.view.sidebar.negativicer import NegativicerFramePanel, NegativicerRollPanel, prompt_negativicer_archive
 from negpy.desktop.view.styles.color_vision import palette_for
 from negpy.desktop.view.styles.templates import ICON_BUTTON_WIDTH, clipping_sweep, gradient_icon, icon_button, tool_toggle
 from negpy.desktop.view.styles.theme import THEME
@@ -187,7 +188,7 @@ class RightPanel(QWidget):
         # Vertical splitter lets the user resize Analysis vs. the tabs below
         self.splitter = QSplitter(Qt.Orientation.Vertical)
         self.splitter.addWidget(self.analysis_section)
-        self.splitter.addWidget(self.group_stack)
+        self.splitter.addWidget(self._build_phone_preview_split())
         self.splitter.setCollapsible(0, False)
         self.splitter.setCollapsible(1, False)
         self.splitter.setStretchFactor(0, 0)
@@ -404,6 +405,10 @@ class RightPanel(QWidget):
         decides which of the others apply; the cards of every roll come next, the ones set once per
         scanning rig last."""
         cp = self.controls_panel
+        self.negativicer_roll = NegativicerRollPanel(self.controller, lambda: prompt_negativicer_archive(self, self.controller))
+        self.negativicer_roll_section = make_section(
+            self.controller.session.repo, tr("Negativicer"), "negativicer_roll", self.negativicer_roll, "fa5s.mobile-alt"
+        )
         page = QWidget()
         page_layout = QVBoxLayout(page)
         page_layout.setContentsMargins(0, 0, 0, 0)
@@ -436,6 +441,7 @@ class RightPanel(QWidget):
             cp.optics_section,
             cp.sensor_section,
             cp.assembly_section,
+            self.negativicer_roll_section,
         ):
             page_layout.addWidget(section)
         page_layout.addStretch(1)
@@ -549,6 +555,46 @@ class RightPanel(QWidget):
         scan.output_body.setVisible(film)
         scan.footer.setVisible(film)
         cam.footer.setVisible(not film)
+
+    def _build_phone_preview_split(self) -> QSplitter:
+        """The tabs over the Negativicer pane, which shows only on the Frame tab of a roll linked to a Negativicer roll."""
+        repo = self.controller.session.repo
+        self.negativicer_frame = NegativicerFramePanel(self.controller)
+        self.phone_preview_section = make_section(repo, tr("Negativicer"), "phone_preview", self.negativicer_frame, "fa5s.mobile-alt", True)
+        self.phone_preview_section.setVisible(False)
+        self.preview_splitter = QSplitter(Qt.Orientation.Vertical)
+        self.preview_splitter.addWidget(self.group_stack)
+        self.preview_splitter.addWidget(self.phone_preview_section)
+        self.preview_splitter.setCollapsible(0, False)
+        self.preview_splitter.setCollapsible(1, False)
+        self.preview_splitter.setStretchFactor(0, 1)
+        self.preview_splitter.setStretchFactor(1, 0)
+        saved = repo.get_global_setting("phone_preview_height")
+        self._phone_preview_height = int(saved) if isinstance(saved, (int, float)) and saved > 0 else 260
+        self.preview_splitter.splitterMoved.connect(self._on_phone_preview_moved)
+        self.phone_preview_section.expanded_changed.connect(lambda _on: self._fit_phone_preview())
+        self.controller.session.file_selected.connect(lambda _path: self._sync_phone_preview())
+        self.controller.negativicer_changed.connect(self._sync_phone_preview)
+        return self.preview_splitter
+
+    def _sync_phone_preview(self) -> None:
+        on_frame_tab = bool(getattr(self, "_group_keys", None)) and self._group_keys[self._active_group] == "frame"
+        shown = on_frame_tab and self.negativicer_frame.has_link()
+        if shown:
+            self.negativicer_frame.refresh()
+        if shown != self.phone_preview_section.isVisible():
+            self.phone_preview_section.setVisible(shown)
+            if shown:
+                self._fit_phone_preview()
+
+    def _fit_phone_preview(self) -> None:
+        header = max(1, self.phone_preview_section.sizeHint().height())
+        fit_pane(self.preview_splitter, 1, self.phone_preview_section.toggle_button.isChecked(), self._phone_preview_height, header, 120)
+
+    def _on_phone_preview_moved(self, *_) -> None:
+        if self.phone_preview_section.isVisible() and self.phone_preview_section.toggle_button.isChecked():
+            self._phone_preview_height = self.preview_splitter.sizes()[1]
+            self.controller.session.repo.save_global_setting("phone_preview_height", self._phone_preview_height)
 
     def show_analysis_help(self) -> None:
         from negpy.desktop.view.widgets.section_help_dialog import SectionHelpDialog
@@ -755,6 +801,7 @@ class RightPanel(QWidget):
         self.controller.pixel_readout.connect(self._on_pixel_readout)
         self.controller.densitometer_readout.connect(self._on_densitometer)
         self.controller.zone_pins_changed.connect(self._refresh_zone_placement)
+        self.controller.negativicer_changed.connect(self._sync_metering_btn)
         self.zone_strip.zone_clicked.connect(lambda zone: self.controller.arm_zone_target(float(zone)))
         self.controller.zone_arm_changed.connect(lambda zone: self.zone_strip.set_armed(None if zone is None else int(zone)))
         self.zone_strip.zone_double_clicked.connect(self.controller.toggle_zones_overlay)
@@ -848,6 +895,7 @@ class RightPanel(QWidget):
             btn.setChecked(i == index)
         self.group_switcher.set_pinned(index)
         self._sync_local_masks()
+        self._sync_phone_preview()
         self.analysis_overlay_changed.emit()
 
         if index == self._scan_group_index:
@@ -1054,10 +1102,15 @@ class RightPanel(QWidget):
     def _refresh_zone_placement(self) -> None:
         # readouts() first: it is what refreshes the cached solution the caption reads.
         self.zone_placement.refresh(self.controller.zone_pin_readouts(), self.controller.zone_solve_caption())
+        self._sync_metering_btn()
+
+    def _sync_metering_btn(self) -> None:
+        self.negativicer_frame.sync_metering_btn()
 
     def _update_analysis(self) -> None:
         metrics = self.controller.session.state.last_metrics
         self.zone_strip.set_placement_enabled(self.controller.zone_placement_available())
+        self._sync_metering_btn()
         # The film mode picks the vectorscope's scale, and it can change with the frame.
         self._sync_scale_btn()
 

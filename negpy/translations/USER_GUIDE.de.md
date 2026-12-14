@@ -18,22 +18,22 @@ Eine Ordnerrolle enthält nur die Dateien ihres Ordners. Eine Datei, die du aus 
 
 Um die Bilder im Filmstreifen als Rolle zu speichern, nutze den Filmstreifen. **In Ordnerrolle speichern** macht aus Bildern, die alle aus einem Ordner stammen, die Rolle dieses Ordners. Seine anderen Dateien erscheinen als entfernt. **Als virtuelle Rolle speichern…** behält genau diese Bilder, aus beliebigen Ordnern. In Ordnerrolle speichern macht auch aus einer virtuellen Rolle eines Ordners die Rolle dieses Ordners. Die neue Rolle startet mit den Einstellungen, den Kartensperren und den nur in dieser Rolle gemachten Bearbeitungen der geöffneten Rolle. Ein Bild hat in jeder Rolle, die es enthält, dieselbe Bearbeitung. Rechtsklick → **In dieser Rolle unabhängig bearbeiten** gibt ihm in einer Rolle eine eigene Bearbeitung.
 
-<!-- panel:frames src:c1f54a29 -->
+<!-- panel:frames src:ed8dc5b9 -->
 ### Filmstreifen
 
-Der **Filmstreifen** unter der Arbeitsfläche zeigt die geöffneten Bilder in einer Reihe. Ziehe seinen oberen Rand, um die Bilder zu vergrößern.
+Der **Filmstreifen** unter der Arbeitsfläche zeigt die geöffneten Bilder in einer Reihe.
 
 Die Zeile **Rolle** der Werkzeugleiste enthält:
 
 *   Den Namen der Rolle und die Anzahl der Bilder, der behaltenen und der verworfenen Bilder.
 *   Das **Filterfeld**: Gib einen Teil eines Dateinamens ein oder Begriffe wie `film:portra iso:>=400` (siehe unten). Die Suchschaltfläche oder **Enter** durchsucht die ganze Bibliothek.
 *   **Sortieren**: nach Name, Datum, Szene oder nach Rolle und Bildnummer.
-*   **Bogenfilter**: alle Bilder, nur behaltene, verworfene ausblenden oder nur unmarkierte. Die Schaltfläche ist hervorgehoben, solange ein Filter Bilder ausblendet.
+*   **Bogenfilter**: alle Bilder, nur behaltene, verworfene ausblenden oder nur unmarkierte.
 *   **Rolleneinstellungen** (das Etikett): Ausrüstung und Filmdetails für dieses Bild, die Auswahl oder die Rolle.
 *   **Anwenden**: kopiert gewählte Einstellungen dieses Bildes auf die Auswahl oder die Rolle.
-*   **⋮**: **Dateien hinzufügen…**, **Ordner hinzufügen…**, **In Ordnerrolle speichern**, **Als virtuelle Rolle speichern…**, **Vorschaubilder aktualisieren**, **Hot Folder** (lädt neue Dateien, die ein Scanner im Ordner des neuesten Bildes speichert), **Entladen…**, **Alle entladen…** (leert den Filmstreifen; die Rolle bleibt in der Bibliothek), **Bilder auf Standard zurücksetzen…**, **Entfernte Bilder wiederherstellen…** und **Hilfe zum Filmstreifen…**.
+*   **⋮**: **Dateien hinzufügen…**, **Ordner hinzufügen…**, **Negativicer-Notizen importieren…** (§10.9), **In Ordnerrolle speichern**, **Als virtuelle Rolle speichern…**, **Vorschaubilder aktualisieren**, **Hot Folder** (lädt neue Dateien, die ein Scanner im Ordner des neuesten Bildes speichert), **Entladen…**, **Alle entladen…** (leert den Filmstreifen; die Rolle bleibt in der Bibliothek), **Bilder auf Standard zurücksetzen…**, **Entfernte Bilder wiederherstellen…** und **Hilfe zum Filmstreifen…**.
 
-Die Raster-Schaltfläche öffnet den **Leuchttisch** (`Shift+G`): die ganze Rolle in Zeilen, zum Sortieren. Ein Klick wählt ein Bild, ein Doppelklick oder `Enter` öffnet es. Die Werkzeugleiste wirkt auf die gewählten Bilder: **Behalten**, **Verwerfen**, Drehen und Spiegeln, **Auto-Zuschnitt** und **Export**. ⋯ enthält den Rest des Rechtsklick-Menüs. Der Regler **Bilder pro Zeile**, `+` und `-` oder `Ctrl` mit dem Mausrad ändern die Bildgröße. `Esc` geht zurück, ebenso ein Werkzeug oder eine Vorschau auf der Arbeitsfläche.
+Die Raster-Schaltfläche öffnet den **Leuchttisch** (`Shift+G`): die ganze Rolle in Zeilen, zum Sortieren. Ein Klick wählt ein Bild, ein Doppelklick oder `Enter` öffnet es. Die Werkzeugleiste wirkt auf die gewählten Bilder: **Behalten**, **Verwerfen**, Drehen und Spiegeln, **Auto-Zuschnitt** und **Export**. ⋯ enthält den Rest des Rechtsklick-Menüs. Der Regler **Bilder pro Zeile**, `+` und `-` oder `Ctrl` mit dem Mausrad ändern die Bildgröße. `Esc` geht zurück.
 
 #### Filtern
 
@@ -274,6 +274,16 @@ Wie der Abzug präsentiert wird. Die übrigen Regler jedes Effekts erscheinen, s
 *   **Ausgefeilte Bildbühne**: **Breite** zeichnet einen rauen schwarzen Rahmen um das Bild, wie eine im Labor breiter gefeilte Negativbühne. **Rauheit**, **Streulicht** (ein graues Glühen außerhalb des Rahmens) und **Ecken** formen ihn.
 *   **Rand**: **Breite** legt ein Passepartout um den Abzug. **Unteres Gewicht** macht den unteren Rand breiter, wie bei einem Bilderrahmen. **Farbe**: **Papierweiß** passt zum Papier, **Benutzerdefiniert** nutzt eine Farbe, die du wählst.
 
+<!-- panel:phone_preview src:0a932084 -->
+### 7.3 Negativicer
+
+Zeigt, was Negativicer zur Aufnahme notiert hat. Es erscheint unter den Reitern des Reiters Bild, wenn die Rolle Negativicer-Notizen hat (§10.9).
+
+*   **Bild**: das Negativicer-Bild dieses Scans. Wähle ein anderes Bild, wenn der Scan falsch zugeordnet ist, oder **Keine**.
+*   Darunter stehen Verschlusszeit, Blende, ISO und Belichtungskorrektur.
+*   **Messpunkte laden**: setzt die gemessenen Stellen auf ihre geplanten Zonen (§3). Ziehe einen Pin, der sein Motiv verfehlt.
+*   Mit dem Handyfoto vergleichst du den Abzug mit der Szene. Die nummerierten Marken sind die gemessenen Stellen. Ziehe die Leiste über dem Panel, um das Foto zu vergrößern.
+
 <!-- panel:presets src:32c2813a -->
 ### Vorgaben
 
@@ -433,6 +443,18 @@ Für eine Kamera mit Schmalbandlicht, die von jedem Bild drei Aufnahmen macht: R
 *   **Teilung aufheben** (bei einem geteilten Bild): macht es wieder zu einem Bild und löscht die Bearbeitungen beider Hälften.
 
 Klicke mit der rechten Maustaste auf eine Hälfte für **Teilung für dieses Bild anpassen…** und **Teilung auf Rollenstandard zurücksetzen**. Wenn du Halbformat ausschaltest, bleiben bearbeitete Hälften als **Diptychon** nebeneinander. Schalte es wieder ein, um sie zu bearbeiten.
+
+<!-- panel:negativicer_roll src:2a2b5448 -->
+### 10.9 Negativicer
+
+Verknüpft die Rolle mit einer Rolle aus der App Negativicer. Kamera, Objektiv, Film, Entwicklung, Belichtung, Datum und Ort füllen dann die leeren Metadatenfelder jedes Bildes.
+
+*   **Importieren…**: wählt die `.negativicer`-Datei. Lade zuerst die Scans der Rolle.
+*   Die Zeile oben nennt die Datei und zählt die Scans, die ein Bild gefunden haben.
+*   **Zuordnen nach**: wie ein Scan sein Bild findet. **Dateinummer** nimmt die Zahl am Ende des Dateinamens. **Reihenfolge** nimmt die Reihenfolge der Dateinamen. **Automatisch** versucht zuerst die Zahl, dann die Reihenfolge. Nimm **Reihenfolge**, wenn die Namen mit einem Bildzähler der Kamera enden.
+*   **Erstes Bild**: das Bild des ersten Scans, für **Reihenfolge**. Stelle es ein, wenn die Rolle mit Bildern beginnt, die du nicht gescannt hast.
+*   **Gemessene Verschlusszeiten**: fügt jeder Belichtung die Verschlusszeit hinzu, die du in Negativicer für die Kamera gemessen hast.
+*   **Notizen entfernen…**: löst die Verknüpfung und leert die Werte, die die Notizen eingetragen haben. Werte, die du eingegeben hast, bleiben.
 
 <!-- panel:metadata_gear src:208e1498 -->
 ### Analoge Ausrüstung

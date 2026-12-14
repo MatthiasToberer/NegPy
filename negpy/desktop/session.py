@@ -59,7 +59,7 @@ from negpy.services.assets.capture_modes import BLEND, SINGLE, capture_modes
 from negpy.services.assets.composites import remember_composites
 from negpy.services.assets.triplets import remember_triplets, triplet_record
 from negpy.services.assets.flatfield import FlatFieldProfiles
-from negpy.services.assets import rolls
+from negpy.services.assets import negativicer, rolls
 from negpy.services.assets import semantic_model
 from negpy.services.assets.rolls import unforked_hash
 from negpy.services.assets.migrations.roll_fields import with_frame_seed
@@ -1615,6 +1615,7 @@ class DesktopSessionManager(QObject):
             # A saved edit keeps its own process mode and shadow lift, which are the user's
             # now, so only the wiring overlays apply.
             config = self._overlay_roll_defaults(self._apply_sticky_settings(saved_config, only_global=True, path=asset["path"]), asset)
+            config = self._with_negativicer_notes(config, asset)
             return resolve_asset_hdr(resolve_asset_stitch(resolve_asset_rgbscan(config, asset), asset), asset)
         # Sticky settings include the global process mode, which a composite must not take over
         # the mode of the frames it was built from. _asset_defaults applies after.
@@ -1624,8 +1625,13 @@ class DesktopSessionManager(QObject):
         config = self._overlay_roll_defaults(
             self._apply_sticky_settings(DEFAULT_WORKSPACE_CONFIG, only_global=False, path=asset["path"]), asset, fresh=True
         )
-        config = self._asset_defaults(config, asset)
+        config = self._with_negativicer_notes(self._asset_defaults(config, asset), asset)
         return config if self._roll_sets_positive(asset) else with_scanner_positive_default(config, asset["path"])
+
+    def _with_negativicer_notes(self, config: WorkspaceConfig, asset: dict) -> WorkspaceConfig:
+        """After the roll overlay, so an imported note fills only what neither the frame nor the roll holds."""
+        notes = negativicer.frame_notes(self.repo, asset["hash"])
+        return replace(config, metadata=negativicer.filled_metadata(config.metadata, notes)) if notes else config
 
     def film_scanner_file(self, path: str) -> bool:
         """The Scanning Setup says Film Scanner, or *path* is not a camera RAW. A pick of Camera

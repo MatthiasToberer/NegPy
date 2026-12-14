@@ -39,6 +39,8 @@ GUIDED_KEYS = (
     "toning",
     "retouch",
     "finish",
+    "phone_preview",
+    "negativicer_roll",
     "library",
     "frames",
     "export_presets",

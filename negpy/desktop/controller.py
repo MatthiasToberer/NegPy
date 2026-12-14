@@ -119,7 +119,7 @@ from negpy.domain.models import (
 from negpy.services.assets.capture_modes import BLEND, SINGLE, record_capture_mode
 from negpy.services.assets.composites import forget_composite, frame_count, part_paths, restore_maps, saved_composites, source_files
 from negpy.services.assets.triplets import applied_triplets, forget_triplets, saved_triplets
-from negpy.services.assets import rolls
+from negpy.services.assets import negativicer, rolls
 from negpy.services.assets.rehome import (
     folder_roll_missing,
     gone_member_paths,
@@ -622,6 +622,10 @@ class AppController(QObject):
     pick_better_param = pyqtSignal(str)  # the in-flight parameter name, shown above the Skip caption
     pick_better_moved = pyqtSignal(str)  # the "Name +delta" summary, shown briefly after a pick
     zone_pins_changed = pyqtSignal()
+    # The open frame gained or lost Negativicer metering points.
+    negativicer_changed = pyqtSignal()
+    # (place key -> (city, state, country), frame hashes): a background lookup finished.
+    _negativicer_places_found = pyqtSignal(dict, list)
     rgb_scan_mode_changed = pyqtSignal(bool)  # the mode changed from somewhere other than its button
     half_frame_mode_changed = pyqtSignal(bool)  # a roll became active; each remembers its own toggle
     zone_arm_changed = pyqtSignal(object)  # armed zone, or None
@@ -1243,6 +1247,7 @@ class AppController(QObject):
         self.library_search_requested.connect(self.library_worker.search)
         self.library_worker.progress.connect(self._on_library_walk_progress)
         self.library_worker.finished.connect(self._on_library_search_finished)
+        self._negativicer_places_found.connect(self._on_negativicer_places_found)
         self.library_worker.error.connect(self._on_library_search_error)
         self.library_index_scan_requested.connect(self.library_worker.scan_for_indexing)
         self.library_worker.indexing_scanned.connect(self._on_library_index_scanned)
@@ -4017,26 +4022,33 @@ class AppController(QObject):
         self.tool_sync_requested.emit()
         self.request_render()
 
-    def _handle_zone_pin(self, nx: float, ny: float) -> None:
-        """Armed: the pin takes the zone picked on the strip. Unarmed: it takes the zone
-        it already reads, so a bare click meters without moving the print."""
+    def _new_zone_pin(self, nx: float, ny: float, target: Optional[float]) -> Optional[Any]:
+        """A pin on the tone at nx,ny. Without a *target* it takes the zone it already reads."""
         from negpy.domain.types import LUMA_B, LUMA_G, LUMA_R
-        from negpy.features.exposure.placement import MAX_PINS, ZonePin
+        from negpy.features.exposure.placement import ZonePin
 
         val = self._sample_normalized_log(nx, ny, radius=2)
         if val is None:
-            return
-        armed = self.state.zone_arm_target
+            return None
         val_luma = LUMA_R * val[0] + LUMA_G * val[1] + LUMA_B * val[2]
-        target = armed if armed is not None else round(self._pin_zone(val_luma) * 3.0) / 3.0
-        pin = ZonePin(
+        return ZonePin(
             nx=nx,
             ny=ny,
             val_rgb=val,
             val_luma=val_luma,
-            target_zone=target,
-            retargeted=armed is not None,
+            target_zone=target if target is not None else round(self._pin_zone(val_luma) * 3.0) / 3.0,
+            retargeted=target is not None,
         )
+
+    def _handle_zone_pin(self, nx: float, ny: float) -> None:
+        """Armed: the pin takes the zone picked on the strip. Unarmed: it takes the zone
+        it already reads, so a bare click meters without moving the print."""
+        from negpy.features.exposure.placement import MAX_PINS
+
+        armed = self.state.zone_arm_target
+        pin = self._new_zone_pin(nx, ny, armed)
+        if pin is None:
+            return
         pins = self.state.zone_pins
         if len(pins) < MAX_PINS:
             pins.append(pin)
@@ -4192,6 +4204,198 @@ class AppController(QObject):
             self.set_active_tool(ToolMode.NONE)
         elif self._zone_preview_shown:
             self._preview_zone_solution()
+
+    def _negativicer_roll_id(self) -> str:
+        # Loose files outside every roll share one link.
+        return self.state.active_roll_id or ""
+
+    def negativicer_link(self) -> Optional["negativicer.RollLink"]:
+        """The open roll's Negativicer archive and match options, or None."""
+        return negativicer.roll_link(self.session.repo, self._negativicer_roll_id())
+
+    def import_negativicer_roll(self, path: str) -> None:
+        """Link the open roll to a Negativicer archive and pair its scans with the archive's frames."""
+        import zipfile
+
+        try:
+            negativicer.read_roll(path)
+        except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile):
+            self.set_status(tr("This file is not a Negativicer roll"), 4000)
+            return
+        link = self.negativicer_link()
+        options = replace(link, archive=path, frames={}) if link else negativicer.RollLink(archive=path)
+        negativicer.save_link(self.session.repo, self._negativicer_roll_id(), options)
+        self._relink_negativicer(announce=True)
+
+    def set_negativicer_options(self, **changes: Any) -> None:
+        """Change the open roll's match options (match, first_frame, measured_shutter) and pair again."""
+        link = self.negativicer_link()
+        if link is None:
+            return
+        negativicer.save_link(self.session.repo, self._negativicer_roll_id(), replace(link, **changes))
+        self._relink_negativicer()
+
+    def assign_negativicer_frame(self, number: int) -> None:
+        """Pair the open scan with Negativicer frame *number*; 0 pairs it with none."""
+        link = self.negativicer_link()
+        file_hash = self.state.current_file_hash
+        if link is None or not file_hash:
+            return
+        frames = {**link.frames, rolls.unforked_hash(file_hash): int(number)}
+        negativicer.save_link(self.session.repo, self._negativicer_roll_id(), replace(link, frames=frames))
+        self._relink_negativicer()
+
+    def remove_negativicer_notes(self) -> None:
+        """Unlink the open roll and clear the Metadata values its notes filled."""
+        if self.negativicer_link() is None:
+            return
+        negativicer.save_link(self.session.repo, self._negativicer_roll_id(), None)
+        assets = list(self.session.state.uploaded_files)
+        previous = negativicer.remember(self.session.repo, "", [], assets)
+        self._apply_negativicer_notes(assets, previous)
+        self.negativicer_changed.emit()
+        self.set_status(tr("Negativicer notes removed"), 4000)
+
+    def negativicer_frames(self) -> List[int]:
+        """The frame numbers of the open roll's Negativicer archive."""
+        link = self.negativicer_link()
+        try:
+            return sorted(negativicer.read_roll(link.archive).frames) if link else []
+        except Exception:
+            return []
+
+    def negativicer_match_count(self) -> Tuple[int, int]:
+        """How many loaded scans have notes, of how many loaded scans."""
+        assets = self.session.state.uploaded_files
+        matched = sum(1 for a in assets if negativicer.frame_notes(self.session.repo, a["hash"]))
+        return matched, len(assets)
+
+    def negativicer_has_measurements(self) -> bool:
+        link = self.negativicer_link()
+        try:
+            return bool(link) and negativicer.read_roll(link.archive).has_measurements
+        except Exception:
+            return False
+
+    def current_negativicer_notes(self) -> Optional[dict]:
+        return negativicer.frame_notes(self.session.repo, self.state.current_file_hash or "")
+
+    def _relink_negativicer(self, announce: bool = False) -> None:
+        """Pair the loaded scans with the linked archive's frames and write the notes they gain or lose."""
+        import zipfile
+
+        from negpy.services.assets.gear import GearProfiles
+
+        link = self.negativicer_link()
+        if link is None:
+            return
+        library = GearProfiles.load_library()
+        try:
+            roll = negativicer.read_roll(link.archive, library.film_stocks, link.measured_shutter)
+        except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile):
+            self.set_status(tr("The Negativicer roll is missing or damaged"), 5000)
+            return
+        assets = list(self.session.state.uploaded_files)
+        matches = negativicer.match_frames(roll, assets, link.match, link.first_frame, link.frames)
+        if matches:
+            roll, added = negativicer.with_gear(roll, library)
+            if added:
+                GearProfiles.save_library(library)
+            matches = negativicer.match_frames(roll, assets, link.match, link.first_frame, link.frames)
+        previous = negativicer.remember(self.session.repo, link.archive, matches, assets)
+        self._apply_negativicer_notes(assets, previous)
+        self.negativicer_changed.emit()
+        if announce:
+            if matches:
+                count = len(matches)
+                self.set_status(tr("Negativicer notes added to {count} {frame_word}", count=count, frame_word=plural(count, "frame")), 4000)
+            else:
+                self.set_status(tr("No loaded scan matches this Negativicer roll. Choose how frames match in the Roll tab."), 6000)
+        self._look_up_negativicer_places([asset["hash"] for asset, _ in matches])
+
+    def _apply_negativicer_notes(self, assets: List[dict], previous: Optional[Dict[str, dict]] = None) -> None:
+        """Write the notes into each saved edit they fill or correct. A frame with no saved edit
+        takes them when it is first hydrated."""
+        repo = self.session.repo
+        previous = previous or {}
+        changed: List[str] = []
+        for asset in assets:
+            file_hash = asset["hash"]
+            notes = negativicer.frame_notes(repo, file_hash)
+            before_notes = previous.get(rolls.unforked_hash(file_hash))
+            if file_hash == self.state.current_file_hash:
+                before = self.state.config
+                filled = replace(before, metadata=negativicer.filled_metadata(before.metadata, notes, before_notes))
+                if filled != before:
+                    self.session.update_config(filled, persist=True, render=False)
+                    self.sync_metadata_card_locks(before)
+                continue
+            saved = repo.load_file_settings(file_hash)
+            if saved is None:
+                continue
+            updated = replace(saved, metadata=negativicer.filled_metadata(saved.metadata, notes, before_notes))
+            if updated != saved:
+                self.session.push_external_history(file_hash, saved, updated)
+                repo.save_file_settings(file_hash, updated, file_path=asset["path"])
+                changed.append(file_hash)
+        if changed:
+            self.session.frames_edited_offscreen.emit(changed)
+
+    def _look_up_negativicer_places(self, hashes: List[str]) -> None:
+        """Name the places of the roll's GPS positions off the UI thread. Nominatim allows one
+        request a second, so nearby frames share one lookup."""
+        import threading
+
+        from negpy.services.maps import place_fields, reverse_place
+
+        positions = negativicer.unplaced_positions(self.session.repo, hashes)
+        if not positions:
+            return
+
+        def work() -> None:
+            places = {}
+            for i, (key, (lat, lon)) in enumerate(positions.items()):
+                if i:
+                    time.sleep(1.1)
+                places[key] = place_fields(reverse_place(lat, lon))
+            self._negativicer_places_found.emit(places, hashes)
+
+        threading.Thread(target=work, name="negativicer-places", daemon=True).start()
+
+    def _on_negativicer_places_found(self, places: dict, hashes: list) -> None:
+        negativicer.set_places(self.session.repo, places)
+        assets = [a for a in self.session.state.uploaded_files if a["hash"] in set(hashes)]
+        self._apply_negativicer_notes(assets)
+        self.negativicer_changed.emit()
+
+    def phone_preview(self) -> Optional[bytes]:
+        """The open frame's Negativicer phone preview as encoded image bytes."""
+        return negativicer.preview_bytes(negativicer.frame_notes(self.session.repo, self.state.current_file_hash or ""))
+
+    def metering_points(self) -> tuple:
+        """The open frame's Negativicer spot readings."""
+        return negativicer.metering_points(negativicer.frame_notes(self.session.repo, self.state.current_file_hash or ""))
+
+    def place_metering_zones(self) -> None:
+        """Pin each metered spot on the zone it was exposed for, and preview the solved print.
+        The phone framed the shot, not the scan, so the user drags a pin that lands off its subject."""
+        from negpy.features.exposure.placement import MAX_PINS
+
+        points = self.metering_points()
+        if not points or not self.zone_placement_available():
+            return
+        self.clear_zone_pins()
+        self.set_active_tool(ToolMode.ZONE_PLACE)
+        for point in points[:MAX_PINS]:
+            pin = self._new_zone_pin(min(max(point.x, 0.0), 1.0), min(max(point.y, 0.0), 1.0), point.zone)
+            if pin is not None:
+                self.state.zone_pins.append(pin)
+        if not self.state.zone_pins:
+            self.set_active_tool(ToolMode.NONE)
+            return
+        self._refresh_pin_labels()
+        self.zone_pins_changed.emit()
+        self._preview_zone_solution()
 
     def clear_zone_pins(self) -> None:
         """Drop the pins; restores the committed edit if a preview was on the canvas."""

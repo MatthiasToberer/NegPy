@@ -45,6 +45,7 @@ REGISTRY: dict[str, ShortcutEntry] = {
     "half_frame_undiptych": ShortcutEntry("", tr("Unsplit a diptych back into one plain frame"), tr("Triage")),
     "update_thumbnails_selection": ShortcutEntry("", tr("Update selected frames' thumbnails"), tr("Triage")),
     "update_thumbnails_roll": ShortcutEntry("", tr("Update thumbnails for the whole roll"), tr("Triage")),
+    "import_negativicer": ShortcutEntry("", tr("Import the notes of a Negativicer roll into the loaded frames"), tr("Triage")),
     "toggle_compare": ShortcutEntry(
         "\\", tr("Before/after split against the default conversion; hold to see the default alone"), tr("Tools")
     ),
@@ -89,6 +90,7 @@ REGISTRY: dict[str, ShortcutEntry] = {
     "toggle_average_peek": ShortcutEntry("U", tr("Peek the roll average; hold to peek only while down"), tr("Tools")),
     "toggle_embedded_peek": ShortcutEntry("P", tr("Peek the camera's embedded preview; hold to peek only while down"), tr("Tools")),
     "toggle_zones": ShortcutEntry("Shift+Z", tr("Adams zone overlay"), tr("Tools")),
+    "place_metering_zones": ShortcutEntry("", tr("Pin the Negativicer metering points on their zones"), tr("Tools")),
     "toggle_clipping_overlay": ShortcutEntry("", tr("Clipping Overlay: paper black and paper white on the frame"), tr("Tools")),
     "toggle_analysis_overlay": ShortcutEntry("", tr("Analysis Overlay: the Analysis chart in a corner of the picture"), tr("Tools")),
     "toggle_zone_hover_highlight": ShortcutEntry(
