@@ -17,13 +17,13 @@ from negpy.services.assets import negativicer
 
 
 def prompt_negativicer_archive(parent: QWidget, controller: AppController) -> None:
-    """Pick a .negativicer file for the loaded scans of the open roll."""
+    """Pick an NFR or .negativicer file for the loaded scans of the open roll."""
     files = controller.session.state.uploaded_files
     if not files:
         controller.set_status(tr("Load the scans of the roll first"), 4000)
         return
     path, _ = QFileDialog.getOpenFileName(
-        parent, tr("Import Negativicer Notes"), os.path.dirname(files[0]["path"]), tr("Negativicer Roll (*.negativicer)")
+        parent, tr("Import Negativicer Notes"), os.path.dirname(files[0]["path"]), tr("Film Roll (*.nfr *.nfr.json *.negativicer)")
     )
     if path:
         controller.import_negativicer_roll(path)

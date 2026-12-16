@@ -1,7 +1,8 @@
 """Negativicer roll import: the capture notes a light-meter app kept while the roll was shot.
 
-A ``.negativicer`` file is a zip of ``<name>/roll.json`` and one phone preview per frame.
-A NegPy roll links to one archive with its match options (``RollLink``). Each matched scan's
+An NFR file (Negative Film Roll 1.x) is a zip with ``roll.json`` at its root and one preview per
+frame, or a plain ``.nfr.json``. Spec: https://github.com/MatthiasToberer/nfr-format. It is read as the legacy ``.negativicer`` roll it maps onto: a zip
+of ``<name>/roll.json`` and its previews. A NegPy roll links to one archive with its match options (``RollLink``). Each matched scan's
 notes are kept under its unforked hash. Hydration fills only the empty Metadata fields from
 them, so a value the user typed or the roll holds wins.
 """
@@ -20,10 +21,29 @@ from negpy.services.assets.rolls import unforked_hash
 NOTES_KEY = "negativicer_frames"
 LINKS_KEY = "negativicer_rolls"
 PLACES_KEY = "negativicer_places"
-ARCHIVE_SUFFIX = ".negativicer"
 _FORMAT = "negativicer-roll"
+_NFR_FORMAT = "nfr"
+_NFR_MAJOR = "1"
 
-_FILM_COLOR_TYPES = {"bw": "B&W Negative", "color": "ColorNegative", "c41": "ColorNegative", "slide": "ColorSlide", "e6": "ColorSlide"}
+_FILM_COLOR_TYPES = {
+    "bw": "B&W Negative",
+    "color": "ColorNegative",
+    "c41": "ColorNegative",
+    "slide": "ColorSlide",
+    "e6": "ColorSlide",
+    "bwslide": "B&W Slide",
+}
+_NFR_FILM_TYPES = {"bwnegative": "bw", "colornegative": "color", "colorslide": "slide", "bwslide": "bwslide"}
+
+
+class UnsupportedVersion(ValueError):
+    """An NFR file of a major version this reader does not know."""
+
+    def __init__(self, version: str):
+        super().__init__(f"NFR version {version} is not supported")
+        self.version = version
+
+
 _TRAILING_NUMBER = re.compile(r"(\d+)$")
 
 MATCH_AUTO = "auto"
@@ -166,6 +186,22 @@ def _development_metadata(development: dict) -> Dict[str, Any]:
     return fields
 
 
+def _lens_metadata(lens: dict) -> Dict[str, Any]:
+    if not lens.get("name"):
+        return {}
+    fields: Dict[str, Any] = {
+        "lens_make": str(lens.get("make") or "").strip() or _split_make(str(lens["name"]))[0],
+        "lens_model": str(lens["name"]).strip(),
+    }
+    if lens.get("focalLengthMM"):
+        fields["focal_length_mm"] = float(lens["focalLengthMM"])
+    # Negativicer names the f-number range; the widest opening is the smaller number.
+    apertures = [float(a) for a in (lens.get("minAperture"), lens.get("maxAperture")) if a]
+    if apertures:
+        fields["max_aperture"] = min(apertures)
+    return fields
+
+
 def _roll_metadata(data: dict, name: str, film_stocks: Sequence[Any]) -> Dict[str, Any]:
     camera = data.get("camera") or {}
     lens = data.get("lens") or {}
@@ -173,16 +209,10 @@ def _roll_metadata(data: dict, name: str, film_stocks: Sequence[Any]) -> Dict[st
     fields: Dict[str, Any] = {"capture_roll": name}
     if camera.get("name"):
         fields["camera_make"], fields["camera_model"] = _split_make(str(camera["name"]))
+        if camera.get("make") and camera.get("model"):
+            fields["camera_make"], fields["camera_model"] = str(camera["make"]).strip(), str(camera["model"]).strip()
         fields["format"] = _film_format(str(camera.get("captureFormat") or ""))
-    if lens.get("name"):
-        fields["lens_make"] = _split_make(str(lens["name"]))[0]
-        fields["lens_model"] = str(lens["name"]).strip()
-        if lens.get("focalLengthMM"):
-            fields["focal_length_mm"] = float(lens["focalLengthMM"])
-        # Negativicer names the f-number range; the widest opening is the smaller number.
-        apertures = [float(a) for a in (lens.get("minAperture"), lens.get("maxAperture")) if a]
-        if apertures:
-            fields["max_aperture"] = min(apertures)
+    fields.update(_lens_metadata(lens))
     if film.get("name"):
         brand = str(film.get("brand") or "").strip()
         fields["film"] = f"{brand} {film['name']}".strip()
@@ -222,30 +252,142 @@ def parse_roll(data: dict, name: str, film_stocks: Sequence[Any] = (), measured_
     if data.get("format") != _FORMAT or not isinstance(data.get("roll"), dict):
         raise ValueError("not a Negativicer roll")
     roll_fields = _roll_metadata(data, name, film_stocks)
-    measurements = ((data.get("camera") or {}).get("shutterMeasurements") or ()) if measured_shutter else ()
+    camera_measurements = (data.get("camera") or {}).get("shutterMeasurements") or ()
     previews = data.get("frameImages") or {}
     frames: Dict[int, NegativicerFrame] = {}
     for exposure in data["roll"].get("exposures") or ():
         if exposure.get("frameNumber") is None:
             continue
         number = int(exposure["frameNumber"])
+        # A frame's own lens (NFR) carries a leaf shutter's measurements.
+        measurements = (exposure.get("shutterMeasurements") or camera_measurements) if measured_shutter else ()
         frames[number] = NegativicerFrame(
             number=number,
-            metadata={**roll_fields, **_frame_metadata(exposure, measurements)},
+            metadata={**roll_fields, **_lens_metadata(exposure.get("lens") or {}), **_frame_metadata(exposure, measurements)},
             points=_points(exposure),
             preview=str(previews.get(str(number)) or ""),
         )
-    return NegativicerRoll(name=name, frames=frames, has_measurements=bool((data.get("camera") or {}).get("shutterMeasurements")))
+    has_measurements = bool(camera_measurements) or any(e.get("shutterMeasurements") for e in data["roll"].get("exposures") or ())
+    return NegativicerRoll(name=name, frames=frames, has_measurements=has_measurements)
+
+
+def _nfr_measurements(owner: dict) -> List[dict]:
+    return [
+        {"nominalSeconds": m.get("nominalSeconds"), "samples": m.get("measuredSeconds")} for m in owner.get("shutterMeasurements") or ()
+    ]
+
+
+def _nfr_capture_format(value: str) -> str:
+    if value.startswith("135"):
+        return "35mm"
+    if value.startswith(("120-", "220-")):
+        return "120"
+    return value.removeprefix("sheet-") if value in ("sheet-4x5", "sheet-8x10") else ""
+
+
+def _nfr_exposure(frame: dict, lenses: Dict[str, dict]) -> dict:
+    """An NFR frame as a legacy exposure; a blank frame keeps only its number."""
+    exposure: Dict[str, Any] = {"frameNumber": frame["number"]}
+    if frame.get("blank"):
+        return exposure
+    iso = frame.get("iso")
+    location = frame.get("location") or {}
+    metering = frame.get("metering") or {}
+    lens = lenses.get(str(frame.get("lensId") or ""), {})
+    exposure.update(
+        apertureLabel=f"{float(frame['aperture']):g}" if frame.get("aperture") else "",
+        shutterSeconds=frame.get("shutterSeconds"),
+        iso=iso,
+        compensationEV=frame.get("exposureCompensationEV"),
+        timestamp=frame.get("takenAt"),
+        gpsLatitude=location.get("latitude"),
+        gpsLongitude=location.get("longitude"),
+        lens=lens,
+        shutterMeasurements=_nfr_measurements(lens),
+        meteringPoints=[
+            {
+                **p,
+                "evAtISO": float(p["ev100"]) + math.log2(float(iso) / 100) if iso and p.get("ev100") is not None else None,
+            }
+            for p in metering.get("points") or ()
+            if isinstance(p, dict)
+        ],
+    )
+    return exposure
+
+
+def _from_nfr(data: dict, name: str) -> Tuple[dict, str]:
+    """An NFR 1.x document as the legacy roll document, and the roll's name.
+    Raises UnsupportedVersion for another major version."""
+    version = str(data.get("specVersion") or "")
+    if version.split(".")[0] != _NFR_MAJOR:
+        raise UnsupportedVersion(version or "?")
+    camera = data.get("camera") or {}
+    lenses = {str(lens.get("id")): lens for lens in data.get("lenses") or () if isinstance(lens, dict)}
+    film = data.get("film") or {}
+    development = data.get("development") or {}
+    frames = [f for f in data.get("frames") or () if isinstance(f, dict) and f.get("number") is not None]
+    legacy = {
+        "format": _FORMAT,
+        "camera": {
+            "name": camera.get("name"),
+            "make": camera.get("make"),
+            "model": camera.get("model"),
+            "captureFormat": _nfr_capture_format(str(camera.get("format") or "")),
+            "shutterMeasurements": _nfr_measurements(camera),
+        },
+        # The roll's lens is the first frame's; a frame with another lens names its own.
+        "lens": next((lenses[str(f.get("lensId"))] for f in frames if str(f.get("lensId")) in lenses), {}),
+        "film": {
+            "brand": film.get("brand"),
+            "name": film.get("name"),
+            "boxISO": film.get("boxISO"),
+            "stockType": _NFR_FILM_TYPES.get(str(film.get("type") or "").lower(), ""),
+        },
+        "frameImages": {str(f["number"]): f["image"] for f in frames if f.get("image")},
+        "roll": {
+            "exposures": [_nfr_exposure(f, lenses) for f in frames],
+            "development": {
+                "developer": development.get("developer"),
+                "dilution": development.get("dilution"),
+                "minutes": development.get("timeMinutes"),
+                "temperatureC": development.get("temperatureC"),
+                "pushPull": round(float(development["pushPullStops"])) if development.get("pushPullStops") else None,
+            },
+        },
+    }
+    roll = data.get("roll") or {}
+    title = str(roll.get("title") or "").strip()
+    return legacy, title or (f"Roll {roll['number']}" if roll.get("number") else name)
+
+
+def _read_document(path: str) -> Tuple[dict, str]:
+    """The ``roll.json`` of a zip (at its root, or in one top folder) or of a plain JSON file, and the roll's name."""
+    name = os.path.basename(path)
+    for suffix in (".nfr.json", ".nfr", ".negativicer", ".json"):
+        if name.lower().endswith(suffix):
+            name = name[: -len(suffix)]
+            break
+    if not zipfile.is_zipfile(path):
+        with open(path, "rb") as f:
+            return json.loads(f.read()), name
+    with zipfile.ZipFile(path) as archive:
+        members = [n for n in archive.namelist() if n.rsplit("/", 1)[-1] == "roll.json"]
+        if not members:
+            raise ValueError("no roll.json in the archive")
+        member = min(members, key=lambda n: n.count("/"))
+        data = json.loads(archive.read(member))
+    return data, member.rsplit("/", 1)[0] if "/" in member else name
 
 
 def read_roll(path: str, film_stocks: Sequence[Any] = (), measured_shutter: bool = False) -> NegativicerRoll:
-    """The roll in a ``.negativicer`` archive. Raises OSError, zipfile.BadZipFile or ValueError."""
-    with zipfile.ZipFile(path) as archive:
-        member = next((n for n in archive.namelist() if n.rsplit("/", 1)[-1] == "roll.json"), None)
-        if member is None:
-            raise ValueError("no roll.json in the archive")
-        data = json.loads(archive.read(member))
-        name = member.rsplit("/", 1)[0] if "/" in member else os.path.splitext(os.path.basename(path))[0]
+    """The roll in an NFR file or a ``.negativicer`` archive, told apart by their content.
+    Raises OSError, zipfile.BadZipFile or ValueError (UnsupportedVersion for an unknown NFR major)."""
+    data, name = _read_document(path)
+    if not isinstance(data, dict):
+        raise ValueError("roll.json holds no object")
+    if data.get("format") == _NFR_FORMAT:
+        data, name = _from_nfr(data, name)
     return parse_roll(data, name, film_stocks, measured_shutter)
 
 

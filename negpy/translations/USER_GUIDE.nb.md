@@ -444,12 +444,12 @@ For et kamera med smalbåndslys som tar tre bilder av hvert bilde: rødt, grønt
 
 Høyreklikk en halvdel for **Juster delingen for dette bildet…** og **Tilbakestill delingen til rullens standard**. Når du slår av halvformat, blir redigerte halvdeler stående side om side som et **diptyk**; slå det på igjen for å redigere dem.
 
-<!-- panel:negativicer_roll src:2a2b5448 -->
+<!-- panel:negativicer_roll src:5d762a2a -->
 ### 10.9 Negativicer
 
-Knytter rullen til en rull fra appen Negativicer. Kamera, objektiv, film, fremkalling, eksponering, dato og sted fyller da de tomme metadatafeltene for hvert bilde.
+Knytter rullen til en rullfil fra appen Negativicer, eller fra en annen app som skriver [NFR](https://github.com/MatthiasToberer/nfr-format)-filer (Negative Film Roll) av versjon 1. Kamera, objektiv, film, fremkalling, eksponering, dato og sted fyller da de tomme metadatafeltene for hvert bilde.
 
-*   **Importer…**: velger `.negativicer`-filen. Last inn skanningene av rullen først.
+*   **Importer…**: velger `.nfr`- eller `.nfr.json`-filen, eller en eldre `.negativicer`-fil. Last inn skanningene av rullen først.
 *   Linjen øverst nevner filen og teller skanningene som fant et bilde.
 *   **Pass etter**: hvordan en skanning finner bildet sitt. **Filnummer** bruker tallet på slutten av filnavnet. **Rekkefølge** bruker rekkefølgen på filnavnene. **Automatisk** prøver tallet først, så rekkefølgen. Bruk **Rekkefølge** når navnene slutter med en teller fra kameraet.
 *   **Første bilde**: bildet til den første skanningen, for **Rekkefølge**. Still det når rullen starter med bilder du ikke skannet.

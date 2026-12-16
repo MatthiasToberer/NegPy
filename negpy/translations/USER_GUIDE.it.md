@@ -644,12 +644,12 @@ I dettagli su come hai scattato e sviluppato l'immagine: fotocamera, obiettivo, 
 
 **Anteprima dei metadati** è in alto. Sotto, **Scatto** contiene Attrezzatura analogica, Ripresa ed Esposizione, e **Processo** contiene Processo e Scansione. Le due schede a icona sono **Preimpostazioni** e **La mia attrezzatura**. Questi riquadri si applicano inizialmente all'intero rullino ([§1](#fotogramma-o-rullino)); il numero di fotogramma è sempre per fotogramma.
 
-<!-- panel:negativicer_roll src:2a2b5448 -->
+<!-- panel:negativicer_roll src:5d762a2a -->
 ### 10.9 Negativicer
 
-Collega il rullino a un rullino dell’app Negativicer. Fotocamera, obiettivo, pellicola, sviluppo, esposizione, data e luogo riempiono i campi Metadati vuoti di ogni fotogramma.
+Collega il rullino a un file di rullino dell’app Negativicer o di un’altra app che scrive file [NFR](https://github.com/MatthiasToberer/nfr-format) (Negative Film Roll) della versione 1. Fotocamera, obiettivo, pellicola, sviluppo, esposizione, data e luogo riempiono i campi Metadati vuoti di ogni fotogramma.
 
-*   **Importa…**: sceglie il file `.negativicer`. Carica prima le scansioni del rullino.
+*   **Importa…**: sceglie il file `.nfr` o `.nfr.json`, oppure un vecchio file `.negativicer`. Carica prima le scansioni del rullino.
 *   La riga in alto nomina il file e conta le scansioni che hanno trovato un fotogramma.
 *   **Abbina per**: come una scansione trova il suo fotogramma. **Numero file** usa il numero finale del nome del file. **Ordine** usa l’ordine dei nomi. **Automatico** prova prima il numero, poi l’ordine. Usa **Ordine** quando i nomi finiscono con un contatore della fotocamera.
 *   **Primo fotogramma**: il fotogramma della prima scansione, per **Ordine**. Impostalo quando il rullino inizia con fotogrammi che non hai scansionato.

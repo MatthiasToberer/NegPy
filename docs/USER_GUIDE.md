@@ -646,9 +646,9 @@ Right-click a half for **Adjust Split for This Frame…** and **Reset Split to R
 <!-- panel:negativicer_roll -->
 ### 10.9 Negativicer
 
-Links the roll to a roll from the Negativicer app. Camera, lens, film, development, exposure, date and place then fill the empty Metadata fields of each frame.
+Links the roll to a roll file from the Negativicer app, or from any other app that writes [NFR](https://github.com/MatthiasToberer/nfr-format) (Negative Film Roll) files of version 1. Camera, lens, film, development, exposure, date and place then fill the empty Metadata fields of each frame.
 
-*   **Import…**: picks the `.negativicer` file. Load the scans of the roll first.
+*   **Import…**: picks the `.nfr` or `.nfr.json` file, or an older `.negativicer` file. Load the scans of the roll first.
 *   The line at the top names the file and counts the scans that found a frame.
 *   **Match by**: how a scan finds its frame. **File Number** takes the number at the end of the file name. **Order** takes the order of the file names. **Automatic** tries the number first, then the order. Use **Order** when the names end in a camera counter.
 *   **First frame**: the frame of the first scan, for **Order**. Set it when the roll starts with frames you did not scan.

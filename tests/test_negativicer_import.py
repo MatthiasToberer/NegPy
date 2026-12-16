@@ -1,5 +1,6 @@
 import json
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -209,3 +210,61 @@ def test_the_development_fills_the_process_fields(tmp_path):
     assert (meta["process_time_seconds"], meta["process_temperature_c"], meta["push_pull"]) == (390, 20.0, 1)
     filled = negativicer.filled_metadata(MetadataConfig(), {"metadata": meta})
     assert (filled.developer, filled.push_pull) == ("Rodinal", 1)
+
+
+NFR_EXAMPLE = Path(__file__).parent / "fixtures" / "nfr_roll.json"
+
+
+def _nfr(tmp_path, data=None, name="Roll-42.nfr") -> str:
+    path = tmp_path / name
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("roll.json", json.dumps(data or json.loads(NFR_EXAMPLE.read_text(encoding="utf-8"))))
+        archive.writestr("frames/01.jpg", b"not a jpeg")
+        archive.writestr("roll.pdf", b"")
+    return str(path)
+
+
+def test_a_plain_nfr_file_maps_onto_metadata_fields():
+    roll = negativicer.read_roll(str(NFR_EXAMPLE), measured_shutter=True)
+    meta = roll.frames[1].metadata
+    assert (meta["camera_make"], meta["camera_model"], meta["format"]) == ("Yashica", "FX-3", "35mm")
+    assert (meta["lens_make"], meta["lens_model"], meta["max_aperture"]) == ("Yashica", "Yashica ML 50mm f/1.9", 1.9)
+    assert (meta["film"], meta["film_iso"], meta["film_color_type"]) == ("Kodak Tri-X 400", 400, "B&W Negative")
+    assert (meta["developer"], meta["process_dilution"], meta["push_pull"], meta["process_time_seconds"]) == ("Rodinal", "1+50", 1, 960)
+    assert meta["exposure_override"] == "1/250s f/8 ISO 800"
+    assert meta["gps_latitude"] == pytest.approx(48.1351)
+    assert [p.zone for p in roll.frames[1].points] == [3.0, 7.0]
+    assert roll.has_measurements and roll.name == "Roll 42"
+
+
+def test_a_blank_nfr_frame_keeps_its_number_without_exposure_data():
+    frame = negativicer.read_roll(str(NFR_EXAMPLE)).frames[2]
+    assert frame.metadata["capture_frame"] == 2
+    assert "exposure_override" not in frame.metadata and frame.points == ()
+
+
+def test_an_nfr_archive_imports_with_an_undecodable_preview(tmp_path):
+    path = _nfr(tmp_path)
+    roll = negativicer.read_roll(path)
+    assert roll.frames[1].preview == "frames/01.jpg"
+    repo = _Repo()
+    negativicer.remember(repo, path, [({"path": "/r/roll_01.ARW", "hash": "abc"}, roll.frames[1])])
+    assert negativicer.preview_bytes(negativicer.frame_notes(repo, "abc")) == b"not a jpeg"
+
+
+def test_another_nfr_major_version_is_refused_by_name(tmp_path):
+    data = {**json.loads(NFR_EXAMPLE.read_text(encoding="utf-8")), "specVersion": "2.0"}
+    with pytest.raises(negativicer.UnsupportedVersion, match="2.0"):
+        negativicer.read_roll(_nfr(tmp_path, data))
+
+
+def test_unknown_nfr_fields_and_values_are_ignored(tmp_path):
+    data = json.loads(NFR_EXAMPLE.read_text(encoding="utf-8"))
+    data["specVersion"] = "1.7"
+    data["newField"] = {"x": 1}
+    data["film"]["type"] = "hologram"
+    data["camera"]["format"] = "70mm"
+    data["frames"][0]["futureField"] = [1, 2]
+    meta = negativicer.read_roll(_nfr(tmp_path, data)).frames[1].metadata
+    assert "film_color_type" not in meta and "format" not in meta
+    assert meta["capture_frame"] == 1

@@ -444,12 +444,12 @@ Für eine Kamera mit Schmalbandlicht, die von jedem Bild drei Aufnahmen macht: R
 
 Klicke mit der rechten Maustaste auf eine Hälfte für **Teilung für dieses Bild anpassen…** und **Teilung auf Rollenstandard zurücksetzen**. Wenn du Halbformat ausschaltest, bleiben bearbeitete Hälften als **Diptychon** nebeneinander. Schalte es wieder ein, um sie zu bearbeiten.
 
-<!-- panel:negativicer_roll src:2a2b5448 -->
+<!-- panel:negativicer_roll src:5d762a2a -->
 ### 10.9 Negativicer
 
-Verknüpft die Rolle mit einer Rolle aus der App Negativicer. Kamera, Objektiv, Film, Entwicklung, Belichtung, Datum und Ort füllen dann die leeren Metadatenfelder jedes Bildes.
+Verknüpft die Rolle mit einer Rollendatei aus der App Negativicer oder aus einer anderen App, die [NFR](https://github.com/MatthiasToberer/nfr-format)-Dateien (Negative Film Roll) der Version 1 schreibt. Kamera, Objektiv, Film, Entwicklung, Belichtung, Datum und Ort füllen dann die leeren Metadatenfelder jedes Bildes.
 
-*   **Importieren…**: wählt die `.negativicer`-Datei. Lade zuerst die Scans der Rolle.
+*   **Importieren…**: wählt die `.nfr`- oder `.nfr.json`-Datei oder eine ältere `.negativicer`-Datei. Lade zuerst die Scans der Rolle.
 *   Die Zeile oben nennt die Datei und zählt die Scans, die ein Bild gefunden haben.
 *   **Zuordnen nach**: wie ein Scan sein Bild findet. **Dateinummer** nimmt die Zahl am Ende des Dateinamens. **Reihenfolge** nimmt die Reihenfolge der Dateinamen. **Automatisch** versucht zuerst die Zahl, dann die Reihenfolge. Nimm **Reihenfolge**, wenn die Namen mit einem Bildzähler der Kamera enden.
 *   **Erstes Bild**: das Bild des ersten Scans, für **Reihenfolge**. Stelle es ein, wenn die Rolle mit Bildern beginnt, die du nicht gescannt hast.

@@ -4219,6 +4219,9 @@ class AppController(QObject):
 
         try:
             negativicer.read_roll(path)
+        except negativicer.UnsupportedVersion as e:
+            self.set_status(tr("NegPy cannot read NFR version {version}. Update NegPy.", version=e.version), 6000)
+            return
         except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile):
             self.set_status(tr("This file is not a Negativicer roll"), 4000)
             return
