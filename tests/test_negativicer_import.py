@@ -65,7 +65,7 @@ def test_the_roll_maps_onto_metadata_fields(tmp_path):
     assert meta["max_aperture"] == 1.7
     assert meta["film_color_type"] == "B&W Negative"
     assert meta["format"] == "35mm"
-    assert meta["exposure_override"] == "1/250s f/16 ISO 400 +0.5 EV"
+    assert meta["exposure_override"] == "1/250s f/16 ISO 400 -0.5 EV"
     assert meta["capture_frame"] == 1
     assert parse_capture_date(meta["capture_date"]) is not None
     assert roll.frames[3].metadata["exposure_override"] == "2s f/8"
@@ -129,7 +129,7 @@ def test_measured_shutter_speeds_join_the_exposure(tmp_path):
     data = {**ROLL, "camera": {**ROLL["camera"], "shutterMeasurements": [{"nominalSeconds": 0.004, "samples": [0.008, 0.008]}]}}
     roll = negativicer.read_roll(_archive(tmp_path, data), measured_shutter=True)
     assert roll.has_measurements
-    assert roll.frames[1].metadata["exposure_override"] == "1/250s (measured 1/125s) f/16 ISO 400 +0.5 EV"
+    assert roll.frames[1].metadata["exposure_override"] == "1/250s (measured 1/125s) f/16 ISO 400 -0.5 EV"
     assert roll.frames[3].metadata["exposure_override"] == "2s f/8"
 
 
@@ -268,3 +268,13 @@ def test_unknown_nfr_fields_and_values_are_ignored(tmp_path):
     meta = negativicer.read_roll(_nfr(tmp_path, data)).frames[1].metadata
     assert "film_color_type" not in meta and "format" not in meta
     assert meta["capture_frame"] == 1
+
+
+def test_the_nfr_compensation_reads_as_on_a_camera_dial(tmp_path):
+    data = json.loads(NFR_EXAMPLE.read_text(encoding="utf-8"))
+    data["specVersion"] = "1.1"
+    data["frames"][0]["exposureCompensationEV"] = 1
+    assert negativicer.read_roll(_nfr(tmp_path, data)).frames[1].metadata["exposure_override"].endswith("+1 EV")
+    # Negativicer wrote its 1.0 files with the opposite sign
+    data.update(specVersion="1.0", generator={"name": "Negativicer", "version": "1.1.3"})
+    assert negativicer.read_roll(_nfr(tmp_path, data, "old.nfr")).frames[1].metadata["exposure_override"].endswith("-1 EV")

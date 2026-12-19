@@ -126,7 +126,8 @@ def _exposure_text(exposure: dict, measurements: Sequence[dict] = ()) -> str:
         parts.append(f"f/{aperture}")
     if exposure.get("iso"):
         parts.append(f"ISO {int(exposure['iso'])}")
-    comp = float(exposure.get("compensationEV") or 0)
+    # Negativicer's own compensation is an EV offset: positive means less light. Shown as on a camera's dial.
+    comp = -float(exposure.get("compensationEV") or 0)
     if comp:
         parts.append(f"{comp:+g} EV")
     return " ".join(parts)
@@ -285,7 +286,15 @@ def _nfr_capture_format(value: str) -> str:
     return value.removeprefix("sheet-") if value in ("sheet-4x5", "sheet-8x10") else ""
 
 
-def _nfr_exposure(frame: dict, lenses: Dict[str, dict]) -> dict:
+def _legacy_compensation(value: Any, negativicer_10: bool) -> Optional[float]:
+    """An NFR compensation in the legacy sign. NFR 1.1 counts positive as more light; Negativicer wrote
+    its 1.0 files in its own sign already."""
+    if value is None:
+        return None
+    return float(value) if negativicer_10 else -float(value)
+
+
+def _nfr_exposure(frame: dict, lenses: Dict[str, dict], negativicer_10: bool = False) -> dict:
     """An NFR frame as a legacy exposure; a blank frame keeps only its number."""
     exposure: Dict[str, Any] = {"frameNumber": frame["number"]}
     if frame.get("blank"):
@@ -298,7 +307,7 @@ def _nfr_exposure(frame: dict, lenses: Dict[str, dict]) -> dict:
         apertureLabel=f"{float(frame['aperture']):g}" if frame.get("aperture") else "",
         shutterSeconds=frame.get("shutterSeconds"),
         iso=iso,
-        compensationEV=frame.get("exposureCompensationEV"),
+        compensationEV=_legacy_compensation(frame.get("exposureCompensationEV"), negativicer_10),
         timestamp=frame.get("takenAt"),
         gpsLatitude=location.get("latitude"),
         gpsLongitude=location.get("longitude"),
@@ -322,6 +331,7 @@ def _from_nfr(data: dict, name: str) -> Tuple[dict, str]:
     version = str(data.get("specVersion") or "")
     if version.split(".")[0] != _NFR_MAJOR:
         raise UnsupportedVersion(version or "?")
+    negativicer_10 = version == "1.0" and str((data.get("generator") or {}).get("name") or "") == "Negativicer"
     camera = data.get("camera") or {}
     lenses = {str(lens.get("id")): lens for lens in data.get("lenses") or () if isinstance(lens, dict)}
     film = data.get("film") or {}
@@ -346,7 +356,7 @@ def _from_nfr(data: dict, name: str) -> Tuple[dict, str]:
         },
         "frameImages": {str(f["number"]): f["image"] for f in frames if f.get("image")},
         "roll": {
-            "exposures": [_nfr_exposure(f, lenses) for f in frames],
+            "exposures": [_nfr_exposure(f, lenses, negativicer_10) for f in frames],
             "development": {
                 "developer": development.get("developer"),
                 "dilution": development.get("dilution"),
